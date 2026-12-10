@@ -3,8 +3,7 @@
 ## Files for a submission package
 
 - `Net_Cost_Checkout_Audit_IEEE_Access.pdf` — rebuilt manuscript, 10 pages.
-- `Paper2_LaTeX_Updated_Compile_First.zip` — matching LaTeX source, bibliography, IEEE files, fonts, and vector figures.
-- `IEEE_Access_Editable_LaTeX.zip` — duplicate name for the same LaTeX source bundle; use either one, not both.
+- `IEEE_Access_Editable_LaTeX.zip` — matching LaTeX source, bibliography, IEEE files, fonts, and vector figures.
 - `IEEE_Access_Reproducibility_Supplement.zip` — analysis scripts, constructed inputs and outputs, vector figures, and field protocol.
 - `Cover_Letter_IEEE_Access.pdf` — cover letter PDF.
 - `Cover_Letter_IEEE_Access.md` — editable cover-letter source.
@@ -17,4 +16,4 @@ Related work now includes IEEE publications on free-shipping policy and marketpl
 
 ## Build
 
-Extract either LaTeX source archive and follow its `README.md` to compile. The included PDF was rebuilt from this source bundle.
+Extract the LaTeX source archive and follow its `README.md` to compile. The included PDF was rebuilt from this source bundle.
