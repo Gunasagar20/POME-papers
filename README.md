@@ -1,6 +1,8 @@
 # POME papers
 
-Two separate IEEE Access manuscript packages are stored under [`Papers`](Papers/).
-Each paper folder contains a manuscript PDF, a compilable LaTeX source archive, and the related supplementary material and cover letter. See the README in each paper folder for the upload file map.
+| Paper | Journal package | Submission files |
+|---|---|---|
+| 1. FLOW-CYCLE for floral-waste preprocessing | IEEE Transactions on Automation Science and Engineering, Regular Paper | [Manuscript, sources, supplement, cover letter, and submission instructions](Papers/paper%201/) |
+| 2. Net-cost checkout audit | IEEE Access package | [Paper 2 files and instructions](Papers/paper%202/) |
 
-The manuscripts were revised and rebuilt on 10 December 2026. The repository's [`changes required.md`](Papers/changes%20required.md) records the changes and the remaining evidence limits. The work has not been submitted to a journal.
+The [earlier revision record](Papers/changes%20required.md) documents the original IEEE Access packages.

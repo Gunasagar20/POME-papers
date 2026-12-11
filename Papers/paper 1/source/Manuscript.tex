@@ -1,0 +1,271 @@
+\documentclass[10pt,journal,letterpaper]{IEEEtran}
+\usepackage{cite,amsmath,amssymb,graphicx,booktabs,array,url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={},pdftitle={Quality-Aware Two-Stage Stochastic Optimization With Value-of-Information Abstention for Decentralized Preprocessing of Perishable Floral Waste}}
+\begin{document}
+
+\title{Quality-Aware Two-Stage Stochastic Optimization With Value-of-Information Abstention for Decentralized Preprocessing of Perishable Floral Waste}
+
+\author{}\maketitle
+
+\begin{abstract}Deciding where to dry perishable floral waste couples facility planning to daily dispatch. Faster drying can preserve usable material, but it saves freight only when the operator can eliminate a billed trip. We formulate a two-stage stochastic mixed-integer model that minimizes expected attributable cost per expected accepted pack. The model chooses hub capacity and staffing before daily conditions are known, then allocates wet loads subject to vehicle, quality, and labor constraints. We derive a quality-adjusted break-even condition and identify when separate daily dispatch problems preserve the joint optimum. A value-of-information screen compares the potential benefit of resolving an uncertain parameter with its measurement cost. Across 25 synthetic networks with 200 held-out days each, the pooled cost was INR 17.61 per accepted pack. Centralized, decentralized, and average-day plans cost 20.8\%, 4.1\%, and 0.7\% more, respectively. The proposed policy met its 90\% throughput target on 17 networks. In a borderline single-site example, the estimated value of knowing the quality-decay rate fell below the assumed measurement cost. These computational results identify conditions for field testing.\end{abstract}
+
+{\renewcommand{\IEEEkeywordsname}{Note to Practitioners}\begin{IEEEkeywords}\input{Note_to_Practitioners}\end{IEEEkeywords}}
+
+\begin{IEEEkeywords}Circular economy, decentralized preprocessing, Dinkelbach algorithm, floral waste, reverse logistics, stochastic programming, value of information.\end{IEEEkeywords}
+
+\section{Introduction}
+An operator collecting flowers from dispersed sites must decide where to sort and dry each load. Sending wet flowers to a central facility concentrates equipment and labor but adds holding time. Installing dryers near collection points can protect quality, although a lighter shipment saves freight only if it eliminates a billed trip. Public accounts of floral recovery in India motivate the application \cite{phool_story,unesco_phool,dhakad2025}. All operating networks and outcomes in this study are synthetic.
+
+The planning decision commits capital and paid crew hours before the operator knows the day's supply, weather, and vehicle availability. The dispatch decision assigns loads after that information arrives. Evaluating these decisions together matters because processing one more kilogram need not produce another acceptable pack, and shipping one kilogram less need not cancel a trip. FLOW-CYCLE links both decisions to the cost per pack that passes inspection. It also screens unmeasured parameters to determine whether learning their values could justify delaying a design choice.
+
+\section{Related Work}
+Biomass depot models select facilities and allocate feedstock under capacity and supply constraints \cite{roni2019,pelletdepot2017}. Nur et al.\ modeled the effects of time and weather on moisture, ash, and dry-matter loss in a stochastic biofuel network \cite{quality2sp2020}. Sosa et al.\ included payload and vehicle-volume limits in forest biomass transport planning \cite{moisturetruck2014}. In a citrus supply chain, Zhang et al.\ related preprocessing location to deterioration, storage, and profit \cite{deterioration2025}. These studies motivate the quality and logistics mechanisms used here. Their products, output units, and transport contracts differ from the accepted-pack objective and dedicated-trip charges in this study. We therefore compare policies on the same floral networks, including a deterministic expected-input design and ablations that isolate quality, billing, and dispatch.
+
+Two-stage stochastic programming separates investment from recourse \cite{santoso2005,birge2011}; sample average approximation (SAA) represents uncertain operating conditions with sampled days \cite{shapiro2009}. Each iteration of Dinkelbach's method solves a mixed-integer linear program (MILP) for the ratio objective \cite{dinkelbach1967}. We use established value-of-information methods to screen potential measurements \cite{felli1998,strong2014}. The contribution lies in linking these decisions under explicit vehicle, output-quality, and paid-hour constraints. Labor availability and heat limits restrict which solutions the operator can implement \cite{neumann2010,socialfood2022}.
+
+\section{Problem Description and System Boundary}
+Fixed collection routes carry flowers daily from places of worship $i \in \mathcal{I}$ to cluster points $h \in \mathcal{H}$ (Fig.~\ref{fig:architecture}). A preprocessing hub can be installed at each cluster point. Each day, operators can sort and dry wet flowers at cluster $h$ or send them to the central facility for processing. They can also send wet flowers to a neighboring hub $g \in \mathcal{N}(h)$ or, as a last resort, divert them to composting. The dried material is stable at the target moisture content. Operators can store it and combine loads for shipment to the central finishing line. They must ship wet loads on the day of collection. Operators use the same finishing recipe for every batch and inspect each finished pack against the same specification. Under these assumptions, the preprocessing method affects output only through the quality of the dried material.
+
+\begin{figure*}[!t]\centering\includegraphics[width=\textwidth]{figures/fig01_system_architecture.pdf}\caption{System boundary and material flows from collection through final inspection. The model tracks evaporated water, contaminants, handling losses, and rejects separately and excludes all four from product output.}\label{fig:architecture}\end{figure*}
+The model tracks processing and transport from the cluster point through inspection of finished packs. Costs include first-mile collection, which is identical across configurations, and trunk trips, including empty returns. The model also accounts for labor at local and central sites, drying energy, equipment and facility activation, finishing, rejection handling, contaminant disposal, storage of dried stock, and diversion of unprocessed flowers to composting. Upstream flower production and downstream product use are excluded. Emissions are operational only: diesel combustion in trunk vehicles (direct) and purchased electricity for drying (indirect) \cite{ipcc2006,cea_v20}. This is not a life-cycle assessment \cite{iso14044}; no disposal counterfactual is credited, so the model does not claim that recovery reduces net emissions.
+
+\section{Mathematical Model}
+\subsection{Notation}
+Table~\ref{tab:notation} lists the main notation. Superscripts $C$ and $D$ denote central and near-source (decentralized) processing. Scenarios $s \in \mathcal{S}$ with probabilities $p_s$ represent operating days. Monetary values are in Indian rupees (INR).
+
+\begin{table*}[!t]\centering\caption{Main notation (units in brackets)}\label{tab:notation}\footnotesize\begin{tabular}{p{0.30\linewidth}p{0.62\linewidth}}\toprule
+Symbol & Meaning \\ \midrule
+$\mathcal{I}, \mathcal{H}, \mathcal{N}(h), \mathcal{S}$ & collection nodes; cluster points/candidate hubs; neighboring hubs of $h$; scenarios (days) \\
+$y_g, z_g, n_g, z_0$ & hub open (binary); dryer modules at hub [-]; crew size [workers]; central expansion modules [-] \\
+$u_{hs}, v_{hs}, r_{hgs}, d_{hs}$ & Wet mass processed locally, shipped to the central facility, sent to hub $g$, or diverted to composting, respectively [kg] \\
+$w_{hs}, w_{hgs}$ & Billed trips carrying wet flowers to the central facility and to hub $g$, respectively [integer] \\
+$\nu_{gs}$, $\pi_{gs}$ & consolidated dried loads [vehicle-equivalents]; paid hours at hub [h] \\
+$W_{hs}$ & wet mass available at cluster $h$ [kg] \\
+$m^{0}_{s}, m^{1}, \kappa_s, \ell^{M}$ & incoming and target moisture (wet basis); contaminant share of dry matter; handling loss of method $M$ [-] \\
+$\sigma_s, \zeta^{M}_s, \delta^{M}_s, \omega^{M}_s$ & floral dry solids, retained solids, dried mass, evaporated water per kg wet [kg/kg] \\
+$\tau, k_s, q$ & holding time before drying starts [h]; deterioration rate [1/h]; accepted fraction [-] \\
+$\bar{e}^{W}, \bar{e}^{D}$ & effective payload of wet and dried loads [kg/trip] \\
+$\phi_{hs}$ & billed cost of one trip on a route, incl. empty return [INR] \\
+$\beta$ & accepted packs per kg of accepted dry solids [packs/kg] \\
+$C_s, Q_s$ & attributable cost [INR/day]; accepted packs [packs/day] \\
+\bottomrule\end{tabular}\end{table*}
+\subsection{Mass balance}
+Each kilogram of wet input contains $m^{0}_{s}$ kg of water and $1-m^{0}_{s}$ kg of dry matter. Sorting removes nonfloral contaminants, which account for a fraction $\kappa_s$ of the dry matter. We assume that contaminants carry negligible water. The following equations give the floral dry solids, the solids retained after handling, the dried mass at target moisture, and the water evaporated per kilogram of wet input:
+
+\begin{equation}\label{eq:mass}
+\begin{gathered}
+\sigma_s=(1-m^{0}_{s})(1-\kappa_s),\\ \zeta^{M}_s=\sigma_s(1-\ell^{M}),\\ \delta^{M}_s=\frac{\zeta^{M}_s}{1-m^{1}},\\ \omega^{M}_s=m^{0}_{s}-\delta^{M}_s m^{1}.
+\end{gathered}
+\end{equation}
+These quantities satisfy the mass balance $\kappa_s(1-m^{0}_{s})+\sigma_s\ell^{M}+\zeta^{M}_s+\omega^{M}_s+\delta^{M}_s m^{1}=1$, which we verify numerically for each flow. Evaporated water $\omega^{M}_s$ reduces transported mass but is never counted as recovered material or as waste avoided.
+
+\subsection{Quality and accepted output}
+Wet flowers deteriorate until drying stabilizes them. We assume first-order decay \cite{vanboekel2008,rong2011}. With a temperature factor of $Q_{10}$ and a humidity adjustment, the decay rate and accepted fraction satisfy
+
+\begin{equation}\label{eq:quality}
+\begin{gathered}
+k_s=k_{\mathrm{ref}}\,Q_{10}^{(T_s-25)/10}\left(1+\eta\,(RH_s-0.6)^{+}\right),\\ q=q_{0}\,\varphi^{M}_{s}\,e^{-k_s\tau},
+\end{gathered}
+\end{equation}
+where $\tau$ covers collection, consolidation delays, transport, and waiting at the dryer. At zero holding time, $q_0$ is the baseline accepted fraction. The factor $\varphi^{M}_{s}$ accounts for the drying method. We set $\varphi^{C}=1$ for central drying and use $\varphi^{D}<1$ for solar-assisted drying on humid days. This relationship requires calibration for floral waste. The information screen accounts for uncertainty in these parameters. Each route and scenario fixes $\tau$ before dispatch, so $q$ is known and the flow equations remain linear. A route is admissible only if $\tau \le H^{\max}$ and $q \ge q^{\min}$. The following equation gives the number of accepted packs:
+
+\begin{equation}\label{eq:output}
+\begin{split}Q_s=\beta\Big(&\sum_{h}q^{C}_{hs}\zeta^{C}_s v_{hs}+\sum_{g}q^{D}_{gs}\zeta^{D}_s u_{gs}\\&+\sum_{h}\sum_{g\in\mathcal{N}(h)}q^{R}_{hgs}\zeta^{D}_s r_{hgs}\Big).\end{split}
+\end{equation}
+\subsection{Constraints}
+The following constraints apply to each scenario $s$, cluster $h$, and hub $g$.
+
+\begin{equation}\label{eq:balance}
+u_{hs}+v_{hs}+d_{hs}+\sum_{g\in\mathcal{N}(h)}r_{hgs}=W_{hs},
+\end{equation}
+\begin{equation}\label{eq:wettrips}
+\begin{gathered}
+v_{hs}\le \bar{e}^{W}w_{hs},\\ r_{hgs}\le \bar{e}^{W}w_{hgs},\\ \bar{e}^{W}=\min(\kappa^{M},\rho^{W}\kappa^{V}),\\ w\in\mathbb{Z}_{+},
+\end{gathered}
+\end{equation}
+\begin{equation}\label{eq:drytrips}
+\begin{gathered}
+\delta^{D}_s L_{gs}\le \bar{e}^{D}\nu_{gs},\\ \bar{e}^{D}=\min(\kappa^{M},\rho^{D}\kappa^{V}),\\ L_{gs}=u_{gs}+\sum_{h:g\in\mathcal{N}(h)}r_{hgs},
+\end{gathered}
+\end{equation}
+\begin{equation}\label{eq:capacity}
+\begin{gathered}
+L_{gs}\le \mathrm{cap}^{M}a_{gs}z_g,\\ \sum_h v_{hs}\le a^{C}_s(\mathrm{cap}^{C}_0+\mathrm{cap}^{C}z_0),
+\end{gathered}
+\end{equation}
+\begin{equation}\label{eq:labour}
+\begin{gathered}
+\psi L_{gs}\le H_s n_g,\\ \pi_{gs}\ge \psi L_{gs},\\ \pi_{gs}\ge H^{g}n_g,
+\end{gathered}
+\end{equation}
+\begin{equation}\label{eq:reject}
+\sum_x (1-q)\zeta\,x \le r^{\max}\sum_x \zeta\,x,
+\end{equation}
+where the sums run over all processed flows $x$ on day $s$, with $y_g\le z_g\le z^{\max}y_g$ and $y_g\le n_g\le n^{\max}y_g$. The coefficient $\psi$ gives the local labor needed to sort and handle a kilogram of wet flowers. The daily limit $H_s$ falls from 8 to 6 paid hours per worker when $T_s\ge 38\,^{\circ}$C. Each open hub guarantees $H^{g}$ paid hours per crew member. Weather and equipment availability determine the capacity factors $a_{gs}$ at hub $g$ and $a^{C}_s$ at the central facility. The assumed wage exceeds the benchmark's reference minimum \cite{up_minwage2025}. The model uses an 8-hour ordinary shift as a planning assumption. Operators pay for whole trips for wet loads. They can store dried material and consolidate loads across days, so the model allows fractional dried loads and charges for storage. Finally, an expected-throughput service constraint $\sum_s p_s\sum_h d_{hs}\le(1-\theta^{\min})\sum_s p_s\sum_h W_{hs}$ protects collection commitments to partners.
+
+\subsection{Cost and objective}
+Summing the four components gives the daily attributable cost
+
+\begin{equation}\label{eq:cost}
+C_s=C^{0}+C^{F}_s+C^{T}_s+C^{V}_s.
+\end{equation}
+We calculate fixed, trip, and variable costs as follows.
+
+\begin{equation}\label{eq:costft}
+\begin{gathered}
+C^{F}_s=\sum_g(f^{H}y_g+f^{M}z_g)+f^{C}z_0,\\ C^{T}_s=\sum_h\phi_{hs}w_{hs}+\sum_{h,g}\phi_{hgs}w_{hgs}+\sum_g\phi_{gs}\nu_{gs},
+\end{gathered}
+\end{equation}
+\begin{equation}\label{eq:costv}
+C^{V}_s=c^{L}\sum_g\pi_{gs}+\sum_{x}c_{xs}\,x+c^{d}\sum_h d_{hs}.
+\end{equation}
+All configurations share the base cost $C^{0}$ for first-mile collection and the central facility. Each trip costs $\phi=(F+2c^{km}d)f_s$ with price multiplier $f_s$. The wage rate is $c^{L}$. For flow $x$ in scenario $s$, the unit cost $c_{xs}$ per kilogram covers the applicable costs of central labor, drying energy ($\omega e p^{E}_s$), finishing, rejection handling, contaminant disposal, and storage of dried material. Fixed costs ($f^{H}, f^{M}, f^{C}$) are annualized and expressed per day. Marginal costs are per kilogram or per trip. The first-stage problem is
+
+\begin{equation}\label{eq:ratio}
+\min_{x\in X}\ R(x)=\frac{\sum_s p_s C_s(x)}{\sum_s p_s Q_s(x)},
+\end{equation}
+where $X$ contains the decisions that satisfy design limits, scenario constraints, and a minimum expected throughput requirement. For solutions with positive expected output, Dinkelbach's method \cite{dinkelbach1967} solves $F(\lambda_k)=\min_{x\in X}\sum_sp_s\big(C_s(x)-\lambda_k Q_s(x)\big)$ and updates $\lambda_{k+1}=R(x_k)$. With exact subproblems and a feasible starting ratio on a bounded domain with expected output bounded away from zero, the ratios approach the optimum from above. We impose solver limits and check the incumbent residual and the change in the ratio. We report the relative mixed-integer programming (MIP) gap for each parametric subproblem. This gap alone provides no upper bound on the relative optimality gap of the cost-to-output ratio.
+
+A risk-averse variant replaces the expectation in $F$ by $(1-\beta_{r})\mathbb{E}[L]+\beta_{r}\mathrm{CVaR}_{\alpha}[L]$ with $L_s=C_s-\lambda^{*}Q_s$, using the linear CVaR representation \cite{rockafellar2002,noyan2012}. Cost-emission trade-offs are traced by adding an internal carbon price to the objectives of both the design problem and the daily dispatch problem, so that the price acts consistently on planning and operation.
+
+\subsection{Analytical results}
+Section S1 of the supplement gives the proofs. The code checks the results numerically.
+
+\noindent\textbf{Lemma 1} (quality-adjusted threshold). Consider two configurations with costs $C_C=T_C+N_C$ and $C_D=T_D+N_D$, where $T$ denotes transport costs and $N$ all other costs. Assume $Q_C,Q_D>0$. Let $S=T_C-T_D$, $K=N_D-N_C$, and $c_C=C_C/Q_C$. For any target reduction $\delta\ge0$, the inequality $C_D/Q_D\le c_C-\delta$ holds if and only if
+
+\begin{equation}\label{eq:threshold}
+S\ \ge\ K+c_C(Q_C-Q_D)+\delta Q_D.
+\end{equation}
+At break-even, each lost pack requires an additional freight saving of $c_C$. If $Q_D=0$, cost per accepted pack is undefined.
+
+\noindent\textbf{Proposition 2} (realizable freight saving). A cluster ships $W$ kg of wet material daily. Each dedicated trip costs $\phi$ and has an effective payload of $\bar{e}^{W}$. If $x\le W$ kg is dried locally and the remainder is shipped wet on the same day, the daily saving on trips for wet loads is $\phi\big(\lceil W/\bar{e}^{W}\rceil-\lceil (W-x)/\bar{e}^{W}\rceil\big)$, which is zero for every $x<W-\bar{e}^{W}(\lceil W/\bar{e}^{W}\rceil-1)$. In particular, if $W\le\bar{e}^{W}$, processing only part of the load locally still requires one trip. When the whole load is dried and consolidated at the same trip price, the saving is $\phi\big(\lceil W/\bar{e}^{W}\rceil-\delta^{D}W/\bar{e}^{D}\big)$, which depends on $\rho^{W}$ and $\rho^{D}$ through $\bar{e}$ whenever the volume limit binds; with the assumed vehicle, wet flowers are volume-bound ($\rho^{W}\kappa^{V}<\kappa^{M}$), so mass reduction alone overstates the saving.
+
+\noindent\textbf{Proposition 3} (system-level and nonseparable threshold). Consider a network with aggregate unit cost $c=\sum C/\sum Q$. Switching a set $J$ of clusters to near-source processing lowers the network unit cost by at least $\delta$ if and only if $\sum_{j\in J}S_j\ge\sum_{j\in J}K_j+c\sum_{j\in J}(Q_{C,j}-Q_{D,j})+\delta Q'$, where $Q'>0$ is the post-switch output and $S_j,K_j$ are evaluated \emph{jointly}. If clusters share billed trips, $S_J\ne\sum_{j\in J}S_{\{j\}}$ in general. For example, two clusters of 450 kg share one 1,000-kg trip costing INR 2,000. Suppose local processing costs an additional INR 900 per cluster and accepted output stays the same. Switching either cluster alone saves no trip ($S=0<900$). Switching both eliminates the trip and covers their combined local cost ($S=2{,}000\ge1{,}800$). Screening sites individually can thus miss a network saving. In the computational experiments, clusters pay separately for wet trips but share central capacity and can reassign loads between hubs.
+
+\noindent\textbf{Proposition 4} (conditional scenario-wise recourse). Suppose $x^{*}$ solves \eqref{eq:ratio} with positive expected output and optimal ratio $\lambda^{*}$. Fix its first-stage design. If a selection of exact scenario-wise minimizers of $C_s-\lambda^{*}Q_s$ has positive expected output and satisfies the joint expected-throughput floor, it attains $R(x^{*})$. If the planning model omits the floor, the same conclusion holds whenever the selected minimizers yield positive expected output. Slack at the joint optimum alone is insufficient. In testing, we fix the design and training ratio and monitor throughput.
+
+\section{FLOW-CYCLE Decision Framework}
+FLOW-CYCLE separates two kinds of uncertainty. \emph{Operational variability} arises from daily changes in supply, festival surges, weather, prices, equipment availability, and delays. The two-stage model represents these changes through scenarios. \emph{Epistemic uncertainty} concerns the values of unmeasured parameters, including the deterioration rate $k_{\mathrm{ref}}$, the local quality factor $\varphi^{D}$, bulk densities $\rho^{W},\rho^{D}$, the billed trip charge $F$, local sorting productivity, energy use for central drying, and mean incoming moisture content. A design chosen at the assumed parameter values may cease to be economical once those parameters are measured.
+
+Let $\mathcal{A}$ denote the set of deployment options. We compare centralized, decentralized, and hybrid FLOW-CYCLE designs, each optimized at nominal parameter values. Let $\theta$ be the vector of uncertain parameters with prior distribution $P$. For a given $\theta$, $U(\theta,a)$ is the expected unit cost of deployment $a$ under optimal daily dispatch. With $H$ accepted packs over the decision horizon, the expected value of perfect information (EVPI) about all epistemic parameters and the EVPPI of parameter $j$ are
+
+\begin{equation}\label{eq:voi}
+\begin{gathered}
+\mathrm{EVPI}=H\Big(\min_a\mathbb{E}_\theta[U(\theta,a)]-\mathbb{E}_\theta\big[\min_aU(\theta,a)\big]\Big),\\ \mathrm{EVPPI}_j=H\Big(\min_a\mathbb{E}[U_a]\\-\mathbb{E}_{\theta_j}\big[\min_a\mathbb{E}[U_a\mid\theta_j]\big]\Big).
+\end{gathered}
+\end{equation}
+EVPPI is estimated by regressing $U(\cdot,a)$ on $\theta_j$ over the prior sample \cite{strong2014}. For a measurement informative only through parameter $j$, the value of sample information is at most $\mathrm{EVPPI}_j$, which is at most EVPI. A positive $\mathrm{EVPPI}_j-c_j$ is a screening condition for investigating a measurement \cite{felli1998}. The decision to commission a specific measurement also requires a model of its accuracy and expected net value.
+
+\begin{figure}[!t]\hrule\smallskip\noindent\textbf{Algorithm 1:} FLOW-CYCLE decision procedure\smallskip\hrule\footnotesize
+\textbf{Input:} network $(\mathcal{I},\mathcal{H},\mathcal{N})$; parameter register with evidence categories; priors $P(\theta)$ on epistemic parameters; measurement costs $c_j$; horizon output $H$; tolerance $\epsilon$; MIP gap $g$.\\
+\textbf{Output:} one of {commit to design $a^{*}$ with daily recourse rule; measure parameter $j^{*}$ first; suspend/redesign}.\\
+1. Generate $N$ training scenarios (seeded) and an independent test set.\\
+2. Set $\lambda_0$ to the unit cost of a feasible rule-based design.\\
+3. Solve the parametric MILP with target gap $g$ and update $\lambda$ to the incumbent ratio for positive output. Stop when the residual or the change in the ratio meets its tolerance, or when the iteration limit is reached.\\
+4. If no feasible incumbent is found, flag the solve. For comparison with the benchmarks, repeat the calculation without the expected throughput floor and record the relaxation.\\
+5. Optimize candidate designs $\mathcal{A}$; sample $\theta^{(1..R)}\sim P$; compute $U(\theta^{(r)},a)$ with daily recourse at each design's $\lambda$.\\
+6. Estimate EVPI and $\mathrm{EVPPI}_j$; let $j^{*}=\arg\max_j(\mathrm{EVPPI}_j-c_j)$.\\
+7. If $\mathrm{EVPPI}_{j^{*}}-c_{j^{*}}>0$, flag $j^{*}$ for a measurement study. Use the value of sample information to decide whether to commission it.\\
+8. Otherwise, select $a^{*}=\arg\min_a\mathbb{E}[U_a]$. For held-out evaluation, minimize $C_s-\lambda Q_s$ per day using the training ratio $\lambda$ and track aggregate throughput.\\
+\textbf{Termination and complexity.} Each parametric solve is an NP-hard MILP in general. The implementation stops after at most 20 iterations. Step 5 uses one daily optimization for each combination of prior draw, candidate design, and evaluation day.
+\hrule\end{figure}
+
+\section{Computational Experimental Design}
+\subsection{Inputs and evidence}
+We used published flower-drying studies to inform the moisture ranges \cite{hybridsolarflower2019,chrysdry2015}. Six of the 60 parameters are literature-supported estimates. The other 54 are assumed or synthetic, including the quality-decay rate, trip charge, and bulk densities. For example, a vehicle with a 1,000-kg mass limit and 6-m$^3$ body carries at most 900 kg of wet flowers at the assumed density of 150 kg/m$^3$. Each open site guarantees four paid hours per worker. Supplementary Table~S1 records the values, units, ranges, and evidence categories. No operating records, local freight quotations, interviews, or field measurements were obtained from Phool.
+
+\subsection{Synthetic networks and scenarios}
+Each test network has $n\in\{5,10,25,50,100\}$ collection nodes. We placed the nodes uniformly within an annulus with inner and outer radii of 5 and 25 km around the central facility. We set road distances to 1.3 times the straight-line distances. Using $k$-means clustering, we assigned one candidate hub for approximately every five nodes, giving 1--20 candidate hubs per network. Mean supply per node follows a lognormal distribution centered on approximately 80 kg/day. Existing central capacity is 70\% of mean network supply and can be expanded in modules of 1,000 kg. We generated six networks for each of the three smallest sizes, four for $n=50$, and three for $n=100$, giving 25 networks in total. All locations and routes in the test networks are synthetic.
+
+Each operating day is a scenario. A day can be ordinary (probability 0.55), humid or rainy (0.20), extremely hot (0.10), a festival day (0.10), or a day with a transport disruption (0.05). On festival days, supply increases by a factor of 2 to 3.5. Temperature and humidity affect deterioration. Humid days halve solar drying capacity, and extreme heat limits shifts to 6 h. During transport disruptions, travel times increase by a factor of 1.8 and freight prices by a factor of 1.3. For each simulated day, we drew node supplies, moisture, contamination, and freight and electricity price multipliers independently using fixed random seeds. We also sampled equipment availability independently for hubs (95\%) and the central facility (97\%).
+
+\subsection{Scenario count and solver settings}
+We optimized each design on $N$ training scenarios and evaluated all policies on the same 200 test days per network. Independent seeds generated the training and test sets. To choose $N$, we applied Mak-Morton-Wood bounds \cite{mak1999} to the parametric objective $\mathbb{E}[C-\lambda Q]$ at the reference optimal ratio on a 25-node network, with 6 replications for $N\in\{5,10,20,30,50\}$ and 400 evaluation days (Supplementary Fig. S1). Out-of-sample values stabilized at $N = 30$. The standard deviation across replications fell from INR 550 per day at $N = 30$ to INR 205 per day at $N = 50$, against a daily cost of approximately INR 43,557. Rare festival days accounted for much of the variation across training samples. For $N\ge20$, the confidence intervals for the lower bound contained the upper bound. The bounds were too wide to certify gaps below a few percent of daily cost, so we chose $N$ using out-of-sample stability. We used $N = 30$ for $n\le25$ and $N = 20$ for $n\ge50$ for computational reasons. We used HiGHS 1.16 \cite{huangfu2018} with a target relative gap of 0.5\% and a time limit of 180 s per Dinkelbach step. We report each subproblem's final relative gap. We used the default HiGHS threading settings for networks with $n\le50$. After the solver stalled during parallel runs, we used a single thread for the $n=100$ networks and all subsequent experiments. Results can differ slightly between configurations when the solver reaches its time limit. The implementation was cross-checked against an independent Pyomo formulation \cite{bynum2021} and an independent evaluator that recomputes trip counts, mass balance, and costs from the flows (12 automated tests).
+
+\subsection{Policies compared}
+One evaluator computed realized costs, output, and constraint violations for all policies in Table~\ref{tab:baselines}. B6 and several model variants use simplified assumptions during planning. When the solver found no feasible solution during training for B1 or B2, we reran it without the expected throughput floor and flagged the run. In the held-out evaluation, the cross-day floor was omitted from the daily subproblems.
+
+\begin{table*}[!t]\centering\caption{Planning models and daily dispatch rules for the benchmark policies and model variants}\label{tab:baselines}\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{p{0.24\linewidth}p{0.350\linewidth}p{0.350\linewidth}}\toprule
+ID & Design & Daily dispatch \\ \midrule
+B1 Centralized & no hubs; central capacity optimized (stochastic, ratio objective) & optimal recourse \\
+B2 Decentralized & all hubs open, no wet trunk; capacities optimized & optimal recourse \\
+B3 Nearest rule & hubs at clusters farther than the median distance, sized to mean supply & local first, then central, then nearest hub with capacity \\
+B4 Freight-minimizing & same facility design as B8 & minimize freight with a large penalty on disposal \\
+B5 Deterministic & full model optimized for a day with average inputs & optimal recourse \\
+B6 Quality-unaware & stochastic model with constant accepted fraction & recourse under the same belief \\
+B7 Fixed hybrid & all hubs open and sized to half the mean supply & fixed 50/50 local/central split \\
+B8 FLOW-CYCLE & two-stage SAA, ratio objective (Dinkelbach) & daily dispatch at the training ratio \\
+Ablations & B8 planned without: moisture/mass model; integer trip billing; reassignment; with static dispatch; with mean-CVaR ($\beta_r=0.5$, $\alpha=0.9$) & as planned \\
+\bottomrule\end{tabular}\end{table*}
+\subsection{Metrics and statistical analysis}
+The primary metric is the cost per accepted pack across all test days, $\sum_sC_s/\sum_sQ_s$ (INR/pack). For transport and processing, we report freight and labor costs per pack, trips per day for wet and dried loads, vehicle utilization on trips carrying wet flowers, and the share processed locally. Environmental and quality measures include operational CO2 per pack from diesel and electricity, the reject rate, the share of collected wet mass sent for disposal, and dry-solids loss (handling losses plus rejects as a fraction of incoming floral solids). We also report days with any constraint violation, runtime, and the MIP gap. To summarize tail risk, we report the conditional value at risk ($\mathrm{CVaR}_{0.95}$) of daily excess cost $L_s=C_s-\lambda_{B8}Q_s$ in INR/day. Within each network, $\lambda_{B8}$ values all output at the out-of-sample unit cost of FLOW-CYCLE. This avoids division by near-zero daily output. For policy $b$ with cost per accepted pack $R_b$, the percentage difference relative to B8 is $100(R_b/R_{B8}-1)$.
+
+Test days within a network are not independent replications of the network, and policies share days. We estimated 95\% confidence intervals for relative differences using a two-level cluster bootstrap that resamples networks and then days within networks, keeping days paired across policies (2,000 resamples) \cite{efron1993}. We tested differences in unit cost across the 25 independent networks using the two-sided Wilcoxon signed-rank test, applied Holm's step-down adjustment across the seven baselines, and calculated the paired standardized effect size $d_z$. The intervals quantify Monte Carlo uncertainty across synthetic networks and days. The measurement analysis examines parameter uncertainty separately. Estimating uncertainty in field conditions would require observations.
+
+\section{Results and Comparative Evaluation}
+\subsection{Overall comparison}
+Table~\ref{tab:results} reports out-of-sample performance pooled over all 25 networks and 200 test days per network. FLOW-CYCLE (B8) had the lowest cost per accepted pack, 17.61 INR, and processed about 85\% of collected wet mass at near-source hubs, opening 1-16 hubs per network. Its advantage over every baseline was positive in the pooled bootstrap and significant on network-level unit costs after Holm adjustment, but the size of the advantage differed sharply between baselines. FLOW-CYCLE disposed of 9.3\% of collected wet mass in aggregate. At the network level, the deployed daily policy met the 90\% throughput target on 17 of 25 held-out networks. B4 met the same target on 22 networks, with a 2.2\% cost premium. A dispatcher facing a binding collection commitment therefore needs to monitor throughput separately from unit cost.
+
+\begin{table*}[!t]
+\caption{Held-out performance on 25 synthetic networks. Relative cost compares pooled cost per accepted pack with B8. Intervals are paired 95\% cluster-bootstrap intervals. Service counts networks where at least 90\% of collected wet mass was processed over 200 test days.}
+\label{tab:results}\centering\footnotesize
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Policy & INR/pack & Relative cost (\%) [95\% CI] & B8 wins & Service & Disposed (\%) & Operational CO$_2$ (g/pack)\\ \midrule
+B8 Hybrid, adaptive & 17.61 & --- & --- & 17/25 & 9.3 & 118\\
+B1 Centralized & 21.26 & 20.8 [17.9, 23.2] & 25/25 & 0/25 & 35.6 & 314\\
+B2 Decentralized & 18.33 & 4.1 [3.5, 4.7] & 24/25 & 7/25 & 10.8 & 89\\
+B3 Nearest rule & 18.98 & 7.8 [6.6, 8.8] & 24/25 & 7/25 & 18.7 & 222\\
+B4 Freight-minimizing & 18.00 & 2.2 [1.9, 2.5] & 25/25 & 22/25 & 7.8 & 138\\
+B5 Average-day design & 17.73 & 0.7 [0.1, 1.3] & 20/25 & 4/25 & 12.8 & 120\\
+B6 Quality-unaware & 18.02 & 2.3 [1.5, 3.4] & 21/25 & 22/25 & 6.7 & 217\\
+B7 Fixed hybrid & 21.24 & 20.6 [19.1, 21.7] & 25/25 & 1/25 & 18.2 & 210\\ \bottomrule
+\end{tabular}\end{table*}
+Two fixed configurations had the highest cost per accepted pack. Full centralization (B1) cost 20.8\% more than B8, and the fixed 50/50 hybrid (B7) cost 20.6\% more. B1's deficit is concentrated on festival and heat days, when the central route either lacks capacity or exceeds the holding-time and quality limits, so material is disposed of (35.6\% of collected mass overall, against 9.3\% for B8). The solver found no feasible centralized design under the 90\% throughput constraint in 24 of the 25 training networks. We repeated those runs without the constraint. On ordinary test days, B1 cost 5.3\% more than B8. On humid days, B1 cost 3.0\% less because humidity reduces both the capacity and the quality of solar-assisted local drying. These results are driven by the assumed deterioration model and must be read as conditional on it.
+
+Compared with B8, full decentralization (B2, +4.1\%), the practitioner rule B3 (+7.8\%), freight-minimizing dispatch on FLOW-CYCLE's own design (B4, +2.2\%), and the quality-unaware optimizer (B6, +2.3\%) all had higher costs per accepted pack. B2 had the lowest cost on festival days, 2.2\% below B8, because its local capacity accommodated the surge in supply. On ordinary days, idle crews and equipment made B2 6.0\% more expensive than B8. B6 assumed the same accepted fraction on every route. It opened fewer hubs than B8 and routed more of the wet material to the central facility. B6 breached the reject-rate cap or the quality floor on 16.8\% of days. On humid days, when local solar drying was less effective, its pooled cost per accepted pack was 6.2\% lower than B8's.
+
+The deterministic model (B5) came closest to B8. Its pooled cost per accepted pack was 0.7\% higher (95\% confidence interval, 0.1\% to 1.3\%), although it was cheaper on 5 of the 25 networks. B5 cost 1.6\% less on ordinary days and 1.4\% less on days with transport disruptions. On festival days, it cost 6.8\% more because capacity sized for an average day forced operators to divert flowers to composting. In this setting, the average benefit of stochastic planning was small and arose mainly on rare surge days. A manager who can tolerate occasional surge losses would lose little by planning on an average day. The stochastic design did not reduce tail risk: the CVaR$_{0.95}$ of the daily excess cost $L_s=C_s-\lambda_{B8}Q_s$ was 21,578 INR/day for B8 and 21,259 INR/day for B5 (networks with $n\le50$, where all variants were run), so the expected-value gain does not come with a smaller worst-day exposure.
+
+\subsection{Ablation of model components}
+Fig.~\ref{fig:ablation} isolates each component by planning with it removed and evaluating with the full model. Removing integer trip billing (planning with continuous, per-kg freight) raised cost by 1.8\% [+1.3, +2.4] and increased mean wet trips per day from 1.05 to 1.94 on the 22 comparable networks because charging by weight encourages dispatch of small wet loads that still incur the full trip charge (Proposition 2). Replacing optimal daily recourse by a static local-first rule raised cost by 2.3\% [+0.8, +3.5], and removing the quality model (B6) also raised cost by 2.3\%. Removing reassignment between neighboring hubs had a small effect (+0.8\% [+0.2, +1.5]). Removing the moisture/mass model had \textbf{no detectable effect} (+0.4\% [\ensuremath{-}0.0, +1.0]): because dried loads are consolidated and inexpensive in every configuration, the planner's error about dried-load mass rarely changed the design. Adding a CVaR term (mean-CVaR, $\beta_r=0.5$) raised the expected unit cost by 1.2\% [+0.5, +1.8] while lowering the CVaR$_{0.95}$ of the daily excess cost from 21,578 to 20,952 INR/day; the risk-averse variant therefore trades expected cost for a modestly thinner tail, as intended. These experiments show that trip billing, adaptive dispatch, quality, and uncertainty affect unit cost. Moisture-dependent mass reduction had little effect once dried material could be consolidated.
+
+\begin{figure*}[!t]\centering\includegraphics[width=\textwidth]{figures/fig11_ablation.pdf}\caption{Change in held-out cost per accepted pack when a model component is removed or a risk penalty is added. Markers distinguish network sizes. Horizontal bars show 95\% cluster-bootstrap confidence intervals.}\label{fig:ablation}\end{figure*}
+\subsection{Distribution across days and network sizes}
+Fig.~\ref{fig:reldist} shows relative costs by network size and the distribution of day-level differences. The ranking of policies was stable across network sizes. B1 became more expensive relative to B8 as more distant clusters exceeded the holding-time limit. B2's cost remained 3\% to 5\% above B8's. Costs varied across days. B5 or B2 was cheaper than B8 on many individual days, even though B8 had the lowest pooled cost per accepted pack.
+
+\begin{figure*}[!t]\centering\includegraphics[width=\textwidth]{figures/fig04_05_comparison.pdf}\caption{(a) Cost per accepted pack relative to FLOW-CYCLE by network size (95\% cluster-bootstrap CI). (b) Daily cost differences on paired test days for which both policies produced accepted packs. Boxes show interquartile ranges and whiskers mark the 5th and 95th percentiles.}\label{fig:reldist}\end{figure*}
+\subsection{Computation}
+All MILP steps reached the 0.5\% target gap for $n\le50$. Median design times were 1, 5, 23, and 66 s for $n=5,10,25,50$, respectively. For $n=100$, every Dinkelbach step reached the 180-s time limit, and the final gaps were as high as 12.0\%. The resulting FLOW-CYCLE designs may therefore be suboptimal. At this size, FLOW-CYCLE had lower costs than B1, B2, B3, B4, and B7, but the estimated differences from B5 and B6 were statistically indistinguishable from zero (Supplementary Table S2). The stopping criteria were reached in two steps in 24 of 25 networks. These gaps apply to the parametric solves.
+
+
+\section{Sensitivity and Measurement Priorities}
+Varying one parameter at a time on three 25-node networks identified the rate of quality loss as a major driver. At its upper bound, the hybrid policy's unit cost rose by 90.8\%, and the central routes yielded no accepted output. At its lower bound, the centralized policy cost only 0.9\% more than the hybrid. A low local-drying quality factor could reverse the ranking, making centralization 1.2\% cheaper. Doubling the guaranteed paid shift from four to eight hours raised the hybrid's unit cost by 7.2\%. The sensitivity files report the full range of runs.
+
+At the nominal inputs, the preferred design at a single collection site depended on distance and supply (Fig.~\ref{fig:map}). Repeating the comparison under 25 parameter draws identified sites where small changes in the inputs could reverse the nominal choice. This probability describes the assumed prior, not the observed success rate of a design.
+
+\begin{figure*}[!t]\centering\includegraphics[width=\textwidth]{figures/fig06_decision_region_map.pdf}\caption{Single-site decision regions. (a) Optimal configuration at nominal parameter values as a function of road distance to the central facility and mean cluster supply (C: centralized; H: hybrid; D: decentralized). Dotted outlines mark the abstention band, where the probability in (b) lies between 0.2 and 0.8. (b) Share of 25 prior draws of the uncalibrated parameters in which decentralized processing has the lower cost per accepted pack.}\label{fig:map}\end{figure*}
+
+\subsection{Value of information about uncalibrated parameters}
+\begin{figure*}[!t]\centering\includegraphics[width=\textwidth]{figures/fig10_value_of_information.pdf}\caption{Value of information for a single site in the abstention band (9 km, 450 kg/day; 1,000 prior draws). (a) Expected value of partial perfect information (EVPPI) of each uncalibrated parameter over one year, the assumed cost of measuring it, and the EVPI of all parameters together. (b) Expected annual loss (regret plus measurement cost) on held-out draws for three decision rules as measurement costs are scaled (log-log axes).}\label{fig:voi}\end{figure*}
+
+We compared centralized, decentralized, and FLOW-CYCLE designs over 200 prior draws. FLOW-CYCLE had the lowest network cost in 90.5\% of draws. The expected value of perfect information on all eight uncalibrated parameters was INR 75,561 per year, below the assumed cost of a full measurement campaign (INR 400,000). The estimated partial value was zero for each parameter. Step 7 of Algorithm 1 therefore returns ``commit'': with these priors, the network design is robust to what is not yet known.
+
+The single-site decision in the abstention band of Fig.~\ref{fig:map} is less clear (Fig.~\ref{fig:voi}). For the single-site analysis, each design's unit cost was capped at INR 100 per pack before we calculated information values. The cap affected 254 of the 2,000 design costs at 9 km and 450 kg/day. At that site, near-source processing was cheaper in 77\% of draws, and the EVPI was INR 57,177 per year. The rate of quality loss was the only parameter with a nonzero EVPPI (INR 11,730 per year). That is below the assumed INR 150,000 cost of a hold-time experiment, so the rule again recommends committing to near-source processing. We repeated the cross-fitted analysis 20 times. At 10\% of the assumed measurement costs, the screen selected the decay rate in one or more folds in 15 repetitions. At 25\% or more, it never selected the decay rate. At the 10\% cost level, the policy that could select one measurement had a mean annual loss of INR 60,814. Committing immediately had a lower loss of INR 57,177. At this cost level, the perfect-information benchmark assumes that a campaign costing INR 40,000 reveals every uncertain input exactly.
+
+\section{Discussion and Conclusion}
+For the modeled networks, dedicated trips and changes in usable output accounted for more of the cost difference than the reduction in dried mass. On ordinary days an average-day plan was competitive. Its pooled disadvantage arose mainly when supply surged. Operators considering a local dryer should first check whether expected loads cross a vehicle-capacity threshold and whether faster drying changes the inspection yield.
+
+The model fixes holding time by route and scenario. A congested central dryer could produce longer delays, and a route that collects wet loads from several clusters could make central transport cheaper. There is no carryover of wet inventory between days. Reported emissions include trunk fuel and drying electricity; a claim about net environmental benefit would require a disposal counterfactual and a wider life-cycle boundary \cite{iso14044}. Synthetic inputs and the residual solver gaps on the largest networks also limit transfer to practice. The next empirical test is to record departure, drying, and inspection times for matched batches and compare predicted yield and invoiced trips with the observed outcomes. The field protocol in the supplement specifies the measurements.
+
+\section*{Data and Code Availability}
+The accompanying archive contains the synthetic inputs, parameter register, scenario-level outputs, field protocol, and executable model. Twelve unit tests cover mass balance, the analytical examples, and the solver formulation. Supplementary Sections S1--S6 provide proofs, parameters, extended results, figures, reproduction instructions, and the prospective validation protocol.
+
+\section*{Conflict of Interest}
+The authors declare that they have no conflicts of interest.
+
+\section*{Acknowledgment}
+Claude (Anthropic) \cite{anthropic_claude} assisted with the literature search, reference checks, model and baseline implementation, computational experiments, figures, and drafting the abstract, main text, and supplement. OpenAI Codex \cite{openai_codex} assisted with earlier drafts, editing, revisions to the supplementary proofs, and adaptation of the manuscript and submission materials for this journal. The authors take responsibility for the article and its interpretation.
+\bibliographystyle{IEEEtran}
+\bibliography{References}
+\end{document}
