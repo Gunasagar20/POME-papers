@@ -159,7 +159,7 @@ EVPPI is estimated by regressing $U(\cdot,a)$ on $\theta_j$ over the prior sampl
 
 \begin{figure}[!t]\hrule\smallskip\noindent\textbf{Algorithm 1:} FLOW-CYCLE decision procedure\smallskip\hrule\footnotesize
 \textbf{Input:} network $(\mathcal{I},\mathcal{H},\mathcal{N})$; parameter register with evidence categories; priors $P(\theta)$ on epistemic parameters; measurement costs $c_j$; horizon output $H$; tolerance $\epsilon$; MIP gap $g$.\\
-\textbf{Output:} one of {commit to design $a^{*}$ with daily recourse rule; measure parameter $j^{*}$ first; suspend/redesign}.\\
+\textbf{Output:} one of \{commit to design $a^{*}$ with daily recourse rule; measure parameter $j^{*}$ first; suspend/redesign\}.\\
 1. Generate $N$ training scenarios (seeded) and an independent test set.\\
 2. Set $\lambda_0$ to the unit cost of a feasible rule-based design.\\
 3. Solve the parametric MILP with target gap $g$ and update $\lambda$ to the incumbent ratio for positive output. Stop when the residual or the change in the ratio meets its tolerance, or when the iteration limit is reached.\\
